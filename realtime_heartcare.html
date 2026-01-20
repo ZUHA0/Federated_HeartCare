@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Federated HeartCare – Real-Time Monitoring</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    padding: 20px;
+}
+h1 {
+    color: #c62828;
+}
+.container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+.status {
+    font-weight: bold;
+}
+.green { color: green; }
+.red { color: red; }
+</style>
+</head>
+
+<body>
+
+<h1>🫀 Federated HeartCare – Real-Time Dashboard</h1>
+
+<div class="container">
+
+<div class="card">
+<h3>Live Heart Rate Stream</h3>
+<p>Current Heart Rate: <span id="heartRate">--</span> bpm</p>
+</div>
+
+<div class="card">
+<h3>Concept Drift Detection</h3>
+<p>Status: <span id="driftStatus" class="status green">No Drift</span></p>
+</div>
+
+<div class="card">
+<h3>Active Prediction Model</h3>
+<p>Current Model: <span id="model">Typical</span></p>
+</div>
+
+<div class="card">
+<h3>Prediction Accuracy</h3>
+<p>Accuracy: <span id="accuracy">72%</span></p>
+</div>
+
+</div>
+
+<script>
+let heartRates = [];
+let windowSize = 10;
+let threshold = 8;
+let model = "Typical";
+let accuracy = 72;
+let counter = 0;
+
+function generateHeartRate() {
+    counter++;
+
+    let rate;
+    if (counter < 30) {
+        rate = Math.floor(65 + Math.random() * 10);
+    } else {
+        rate = Math.floor(90 + Math.random() * 15); // drift
+    }
+
+    document.getElementById("heartRate").innerText = rate;
+    heartRates.push(rate);
+
+    if (heartRates.length >= windowSize * 2) {
+        let prev = heartRates.slice(-windowSize * 2, -windowSize);
+        let curr = heartRates.slice(-windowSize);
+
+        let prevMean = prev.reduce((a,b) => a+b) / windowSize;
+        let currMean = curr.reduce((a,b) => a+b) / windowSize;
+
+        if (Math.abs(currMean - prevMean) > threshold) {
+            document.getElementById("driftStatus").innerText = "Drift Detected";
+            document.getElementById("driftStatus").className = "status red";
+            swapModel();
+        }
+    }
+}
+
+function swapModel() {
+    if (model === "Typical") {
+        model = "Athletic";
+        accuracy = 85;
+    }
+    document.getElementById("model").innerText = model;
+    document.getElementById("accuracy").innerText = accuracy + "%";
+}
+
+setInterval(generateHeartRate, 1000);
+</script>
+
+</body>
+</html>
